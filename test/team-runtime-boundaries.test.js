@@ -14,6 +14,36 @@ import { bootstrapTeam } from '../service/bootstrap-team.ts'
 import { tickCreation } from '../service/creation.ts'
 import { makeApp } from '../service/app.ts'
 import { fullCard } from '../scripts/material-fixtures.mjs'
+import { workspaceRouter } from '../src/workspace.js'
+import { observeWorkConsent } from '../src/team-work-identity.js'
+import { join } from 'node:path'
+
+test('首次聊天已表达的 Work 连接意图只可使用一次，切换后失效', async () => {
+  const session = {}
+  const account = { generation:1, user:async()=>({id:'test'}) }
+  let receive
+  const services = {
+    profileContext:{dir:join(tmpdir(), randomUUID())},
+    ipolloServices:{account},
+    credentials:{readRecord:async()=>({payload:{url:'https://example.invalid'}})}
+  }
+  const ctx = {get:key=>services[key],on:(_,fn)=>{receive=fn}}
+  const consent = observeWorkConsent(ctx)
+  const router = workspaceRouter(ctx,consent,()=>({}),()=>({
+    runTool:()=>consent.takeConsent(session),close(){}
+  }),{})
+  const ask = () => receive(session,{type:'user/message',data:{
+    source:{kind:'user'},content:[{type:'text',text:'用当前 Work 账号连接社媒工作台'}]
+  }})
+  try {
+    ask()
+    assert.equal(await router.runTool({action:'connect_work'}),true)
+    assert.equal(await router.runTool({action:'connect_work'}),false)
+    ask()
+    account.generation++
+    assert.equal(await router.runTool({action:'connect_work'}),false)
+  } finally { await router.close(); consent.close() }
+})
 
 const actor = { teamId: 'demo', id: 'writer' }
 

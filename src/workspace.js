@@ -36,7 +36,8 @@ export function workspaceRouter(ctx, consent, adapters, makeGateway, {readJson,j
   async function closeGateway() {
     const previous = active
     active = undefined
-    consent.resetConnections()
+    // A first chat action may have already captured a one-use Work sign-in request.
+    if (previous) consent.resetConnections()
     previous?.gateway?.close()
     await previous?.local?.close()
   }
