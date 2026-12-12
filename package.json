@@ -30,7 +30,11 @@
     "deepseek-harness",
     "dsh-plugin"
   ],
-  "license": "UNLICENSED",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/SUYAN1111/team-media-desk.git"
+  },
   "scripts": {
     "build": "node scripts/build.mjs && node scripts/team-demo-build.mjs && node scripts/team-service-build.mjs",
     "watch": "node scripts/build.mjs --watch",

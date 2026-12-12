@@ -1,5 +1,7 @@
 **
 !Dockerfile
+!LICENSE
+!NOTICE.md
 !package.json
 !package-lock.json
 !service/

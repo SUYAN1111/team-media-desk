@@ -6,11 +6,13 @@
 
 [个人安装](#个人安装) · [加入团队](#加入团队) · [部署服务](docs/部署指南.md) · [试用清单](docs/试用清单.md) · [技术架构](docs/技术架构.md)
 
-**0.4.0-rc.1 本地候选版**。个人和团队使用同一个插件，只有自建团队的管理员需要服务器包。这里的截图来自隔离配置，成员、稿件、帖子和读数均为演示数据。AI 响应由本机测试程序提供，用来展示操作流程。
+**[下载 0.4.0-rc.1 预发布版](https://github.com/SUYAN1111/team-media-desk/releases/tag/v0.4.0-rc.1)** · [观看 51 秒演示](https://github.com/SUYAN1111/team-media-desk/releases/download/v0.4.0-rc.1/team-media-desk-0.4.0-rc.1-demo.mp4)
+
+个人和团队成员安装同一个插件，只有自建团队的管理员需要[服务器包](https://github.com/SUYAN1111/team-media-desk/releases/download/v0.4.0-rc.1/team-media-desk-server-0.4.0-rc.1.zip)。截图和录屏来自隔离配置，成员、稿件、帖子和读数均为演示数据。AI 响应由本机测试程序提供，用来展示操作流程。
 
 ## 个人安装
 
-准备好宿主和 `team-media-desk-0.4.0-rc.1.tgz`。不用解压。将它放到固定目录，先核对随包的 `SHA256SUMS`，关闭要更新的宿主配置。
+准备好 DeepSeek Harness 或 iPolloWork，下载 [team-media-desk-0.4.0-rc.1.tgz](https://github.com/SUYAN1111/team-media-desk/releases/download/v0.4.0-rc.1/team-media-desk-0.4.0-rc.1.tgz) 和 [SHA256SUMS](https://github.com/SUYAN1111/team-media-desk/releases/download/v0.4.0-rc.1/SHA256SUMS)。插件包不用解压。放到固定目录并核对摘要后，关闭要更新的宿主配置。
 
 1. 打开终端，使用**目标宿主自己的** `dsh`。以下使用实测的 `web` 配置。把引号内的路径换成安装包的绝对路径。
 
@@ -99,11 +101,11 @@ npm run test:browser
 
 浏览器测试默认调用本机 Edge。额外测试、隔离变量和人工核对步骤见 [试用清单](docs/试用清单.md)。开发演示可在设置 `TEAM_DEMO_HOTSPOTS=0` 后运行 `npm run demo`，在本机 4828 端口用终端打印的临时代码进入。演示使用独立的 `.team-demo` 目录，请勿用于正式创作或对外开放。
 
-提交问题时附上宿主版本、运行模式、最短复现步骤和脱敏结果。修改共享业务时请覆盖两种身份和数据隔离，附对应测试。不要提交个人配置、备份、登录码、真实稿件或带账号的截图。对外协作和分发须等待许可确认。
+[提交问题](https://github.com/SUYAN1111/team-media-desk/issues)时附上宿主版本、运行模式、最短复现步骤和脱敏结果。修改共享业务时请覆盖两种身份和数据隔离，附对应测试。不要提交个人配置、备份、登录码、真实稿件或带账号的截图。
 
 ### 版本与来源
 
 - **0.4.0-rc.1** 新增正式个人库、备份与恢复、原生 Harness 接入、通用团队邀请与部署。保留 Work 接入和原有创作流程。
 - **0.3.5** 为本次导入基线，已有团队素材版本、制作流程、帖子数据和复盘能力。
 
-本项目源自 [蜗牛的科技笔记的 dsh-media-desk](https://github.com/woniuniuniu/dsh-media-desk)，在其个人创作工作台基础上发展团队协作。原有 [MIT 声明](LICENSE) 保留。新增部分的权属与分发许可待确认，本候选版尚未公开发布。详见 [来源与许可说明](NOTICE.md)。
+本项目源自 [蜗牛的科技笔记的 dsh-media-desk](https://github.com/woniuniuniu/dsh-media-desk)，在其个人创作工作台基础上发展团队协作。项目采用 [MIT 许可证](LICENSE)，保留上游署名。第三方组件按各自的许可证分发，详见 [来源与许可说明](NOTICE.md)。
