@@ -1,0 +1,19 @@
+name: check
+'on': [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+          cache: npm
+      - run: npm ci --no-audit
+      - run: npm run build
+      - run: npm run test:fast
+      - run: node deploy/init.mjs && docker compose config --quiet
+      - run: npm pack --ignore-scripts --silent

@@ -1,0 +1,42 @@
+services:
+  db:
+    image: postgres:17-bookworm
+    environment:
+      POSTGRES_USER: desk
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?请先生成 .env}
+      POSTGRES_DB: desk
+    volumes:
+      - database:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U desk -d desk"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+    restart: unless-stopped
+  app:
+    build: .
+    environment:
+      TEAM_AUTH: invite
+      TEAM_NAME: ${TEAM_NAME:-创作团队}
+      TEAM_TIMEZONE: ${TEAM_TIMEZONE:-Asia/Shanghai}
+      TEAM_FIRST_INVITE: ${TEAM_FIRST_INVITE:-}
+      TEAM_MEDIA_SECRET_KEY: ${TEAM_MEDIA_SECRET_KEY:?缺少加密密钥}
+      DATABASE_URL: postgresql://desk:${POSTGRES_PASSWORD}@db:5432/desk
+      TEAM_LOCAL_FILES: /data/files
+      TEAM_AUTO_BOARDS: ${TEAM_AUTO_BOARDS:-0}
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:${DESK_PORT:-4827}:8080"
+    volumes:
+      - attachments:/data
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/health').then(r=>process.exit(r.ok?0:1))"]
+      interval: 15s
+      timeout: 5s
+      retries: 8
+    restart: unless-stopped
+volumes:
+  database:
+  attachments:

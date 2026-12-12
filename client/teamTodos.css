@@ -1,0 +1,10 @@
+.tm-todo-control { position: relative; display: inline-flex; }
+.tm-todo-control .tm-todo-count {
+  position: absolute; top: -3px; right: -4px; pointer-events: none;
+  padding: 0 5px; border-radius: 10px; font-size: 10px; line-height: 15px;
+  background: var(--ink); color: var(--card);
+}
+.tm-todo-control > .md-dialog-mask { position: fixed; }
+.tm-todo-control .tm-todo-list { max-height: min(65vh, 420px); overflow: auto; }
+.tm-todo-control .tm-todo-list > div { display: flex; gap: 4px; }
+.tm-todo-control .tm-todo-list button { white-space: normal; text-align: left; }

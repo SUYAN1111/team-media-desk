@@ -1,0 +1,118 @@
+{
+  "name": "team-media-desk",
+  "version": "0.4.0-rc.1",
+  "description": "Team Media Desk · 个人创作与团队协作工作台",
+  "type": "module",
+  "main": "src/team-host.js",
+  "exports": {
+    ".": "./src/team-host.js",
+    "./client": "./dist/client.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./package.json": "./package.json"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "inject": [
+        "@deepseek-ai/dsh-client-runtime"
+      ]
+    }
+  },
+  "engines": {
+    "node": ">=22.12",
+    "dsh": ">=0.2.1-rc.5 <0.3.0"
+  },
+  "keywords": [
+    "dsh",
+    "deepseek-harness",
+    "dsh-plugin"
+  ],
+  "license": "UNLICENSED",
+  "scripts": {
+    "build": "node scripts/build.mjs && node scripts/team-demo-build.mjs && node scripts/team-service-build.mjs",
+    "watch": "node scripts/build.mjs --watch",
+    "test": "tsx --test --test-concurrency=3 test/*.test.js",
+    "test:fast": "npm test && node --import tsx scripts/test-team-makings.mjs && node --import tsx scripts/test-team-creation.mjs && node --import tsx scripts/test-team-hot-directions.mjs && node --import tsx scripts/test-team-daily-jobs.mjs && node --import tsx scripts/test-team-retention.mjs && node --import tsx scripts/test-team-hot-notes.mjs && node --import tsx scripts/test-team-hot-capture.mjs && node --import tsx scripts/test-team-posts.mjs && node --import tsx scripts/test-team-evaluations.mjs && node --import tsx scripts/test-team-metrics.mjs && node --import tsx scripts/test-team-reviews.mjs && node --import tsx scripts/test-team-demands.mjs && node --import tsx scripts/test-team-material-api.mjs && node --import tsx scripts/test-team-material-card.mjs && node --import tsx scripts/test-team-material-ai.mjs && node --import tsx scripts/test-team-set-aside.mjs && node --import tsx scripts/test-team-usage.mjs && node --import tsx scripts/test-team-source-reader.mjs && node --import tsx scripts/test-team-member-sources.mjs && node --import tsx scripts/test-team-operations.mjs && node --import tsx scripts/test-team-upgrade.mjs && node --import tsx scripts/test-team-navigation.mjs && node --import tsx scripts/test-team-idle.mjs && npm run test:personal",
+    "test:personal": "node scripts/test-team-personal.mjs",
+    "prepack": "npm run build",
+    "service": "node dist/service.mjs",
+    "demo": "node dist/demo-server.mjs",
+    "worker": "node dist/worker.mjs",
+    "test:team": "tsx --test --test-concurrency=3 test/team*.test.*",
+    "test:browser": "npm run build && node scripts/test-team-browsers.mjs",
+    "test:postgres": "node --import tsx scripts/test-team-postgres.mjs",
+    "test:upload": "node --import tsx scripts/test-team-storage-limits.mjs",
+    "test:s3": "node --import tsx scripts/test-team-s3.mjs",
+    "test:work": "npm run build && node --import tsx scripts/test-team-work-host.mjs && node --import tsx scripts/test-team-work-chat.mjs && node scripts/probe-work-host.mjs && node --import tsx scripts/test-team-work-chat.mjs --idle-wake",
+    "bootstrap": "node dist/bootstrap.mjs"
+  },
+  "devDependencies": {
+    "esbuild": "^0.25.10",
+    "playwright-core": "^1.65.1",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "tsx": "^4.19.0"
+  },
+  "files": [
+    "dist/client.js",
+    "dist/work-sources.mjs",
+    "cordis.patch.yml",
+    "src/ai.js",
+    "src/capability-rules.js",
+    "src/en.js",
+    "src/export.js",
+    "src/harvest.js",
+    "src/i18n.js",
+    "src/image-tool.js",
+    "src/images.js",
+    "src/ops.js",
+    "src/seed.js",
+    "src/store.js",
+    "src/style-presets.js",
+    "src/style.js",
+    "src/team-export.js",
+    "src/team-host.js",
+    "src/team-native-actions.js",
+    "src/team-service-address.js",
+    "src/team-work-identity.js",
+    "src/team-work-signin.js",
+    "src/work-model-node.js",
+    "src/work-skills.js",
+    "docs/images/",
+    "deploy/cloudbase.env.example",
+    "docs/部署指南.md",
+    "docs/试用清单.md",
+    "docs/技术架构.md",
+    "NOTICE.md",
+    "dist/personal.mjs",
+    "dist/*.sql",
+    "src/personal-space.js",
+    "src/workspace.js"
+  ],
+  "private": true,
+  "dependencies": {
+    "@aws-sdk/client-s3": "^3.750.0",
+    "@aws-sdk/lib-storage": "^3.750.0",
+    "@aws-sdk/s3-request-presigner": "3.1178.0",
+    "@electric-sql/pglite": "^0.3.14",
+    "@wecom/aibot-node-sdk": "1.0.7",
+    "big-integer": "^1.6.52",
+    "fastify": "^5.0.0",
+    "pg": "^8.12.0",
+    "teleproto": "^1.234.0"
+  },
+  "bundleDependencies": [
+    "@aws-sdk/client-s3",
+    "@aws-sdk/lib-storage",
+    "@aws-sdk/s3-request-presigner",
+    "@electric-sql/pglite",
+    "@wecom/aibot-node-sdk",
+    "big-integer",
+    "fastify",
+    "pg",
+    "teleproto"
+  ]
+}

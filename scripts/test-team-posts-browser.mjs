@@ -1,0 +1,105 @@
+import assert from 'node:assert/strict'
+import { mkdir } from 'node:fs/promises'
+import { resolve } from 'node:path'
+import { openBlankCopy, withTeamBrowser } from './team-browser-fixture.mjs'
+import { makingApi } from './team-making-fixture.mjs'
+
+const button = (scope,name) => scope.getByRole('button',{name,exact:true})
+const firstUrl = 'https://example.test/post-for-browser'
+const secondUrl = 'https://example.test/second-post-for-browser'
+const replacementUrl = 'https://example.test/replacement-post-for-browser'
+
+await withTeamBrowser(async ({instance,signIn,nav}) => {
+  const page = await signIn('测试成员乙')
+  const {call} = makingApi(instance,'测试成员乙')
+  await page.setViewportSize({width:1440,height:1000})
+  await page.context().route('https://example.test/**', route => route.fulfill({body:'外部帖子测试替身'}))
+  const editor = await openBlankCopy(page,'实测登记与批次读数')
+  await editor.getByLabel('正文',{exact:true}).fill('这篇原文在第一次回传时固定。')
+  await button(editor,'回传成品').click()
+  const registration = page.getByRole('dialog',{name:'登记帖子链接',exact:true})
+  await registration.getByLabel('平台',{exact:true}).selectOption('x')
+  const today = await registration.getByLabel('发布日期',{exact:true}).inputValue()
+  assert.match(today,/^\d{4}-\d{2}-\d{2}$/)
+  await registration.getByLabel('帖子链接').fill(firstUrl)
+  await button(registration,'保存发布登记').click()
+  await registration.getByRole('link',{name:'X · '+today}).waitFor()
+  await registration.getByLabel('平台',{exact:true}).selectOption('other')
+  await registration.getByLabel('其他平台名称').fill('测试论坛')
+  await registration.getByLabel('帖子链接').fill(secondUrl)
+  await button(registration,'保存发布登记').click()
+  await registration.getByRole('link',{name:'其他 · 测试论坛 · '+today}).waitFor()
+  const before = (await call('GET','/posts')).rows
+  assert.equal(before.length,2)
+  assert.ok(before.every(row => !row.contentBound))
+  await button(registration,'完成登记').click()
+  const evaluation = page.getByRole('dialog',{name:'填写评价',exact:true})
+  await button(evaluation,'稍后填写').click()
+  const artifact = page.getByRole('dialog',{name:'成品详情',exact:true})
+  await artifact.getByText('已有最终作品',{exact:true}).first().waitFor()
+  const after = (await call('GET','/posts')).rows
+  assert.ok(after.every(row => row.contentBound && row.text === '这篇原文在第一次回传时固定。'))
+  assert.equal(after[0].artifactVersion, after[1].artifactVersion)
+
+  const firstPost = artifact.getByRole('link',{name:'X · 打开帖子',exact:true})
+  const [popup] = await Promise.all([page.waitForEvent('popup'),firstPost.click()])
+  await popup.waitForLoadState()
+  assert.equal(popup.url(),firstUrl)
+  await popup.close()
+  await button(artifact,'更新数据').first().waitFor()
+  await firstPost.locator('..').getByRole('button',{name:'更新数据',exact:true}).click()
+  const readings = page.getByRole('dialog',{name:'录读数',exact:true})
+  await readings.getByLabel('浏览',{exact:true}).fill('1.2万')
+  await readings.getByLabel('点赞',{exact:true}).fill('0')
+  await button(readings,'保存读数').click()
+  await readings.waitFor({state:'detached'})
+  const recorded = (await call('GET','/posts')).rows.find(row => row.url === firstUrl)
+  assert.equal(recorded.readingCount,1)
+  assert.ok(recorded.latest.some(item => item.metric === 'likes' && item.value === 0 && !item.approximate))
+  assert.ok(recorded.latest.some(item => item.metric === 'views' && item.value === 12000 && item.approximate))
+  assert.equal(recorded.latest.length,2)
+  await button(artifact,'关闭').click()
+
+  await nav(page,'帖子')
+  const row = page.getByRole('row').filter({hasText:'12,000'})
+  await row.getByText('含约数',{exact:true}).waitFor()
+  assert.equal(await page.getByRole('columnheader').count(),10)
+  await button(row,'读数历史').click()
+  const history = page.getByRole('dialog',{name:'读数历史',exact:true})
+  await history.getByText('浏览 · 约 12,000',{exact:true}).waitFor()
+  assert.equal(await history.locator('svg circle').count(),2)
+  assert.equal(await history.locator('svg polyline').count(),0)
+  await button(history,'关闭').click()
+  if (process.env.TEAM_POST_SCREENSHOTS) {
+    await mkdir(process.env.TEAM_POST_SCREENSHOTS,{recursive:true})
+    await page.screenshot({path:resolve(process.env.TEAM_POST_SCREENSHOTS,'帖子.png'),animations:'disabled'})
+  }
+
+  await nav(page,'日历')
+  await page.getByLabel('月份').fill(today.slice(0,7))
+  const day = page.getByRole('button',{name:today+' 测试成员乙',exact:true})
+  await day.click()
+  assert.equal(await day.locator('.tm-cal-avatar').count(),1)
+  assert.equal(await page.getByRole('link',{name:'查看原帖',exact:true}).count(),2)
+
+  await nav(page,'帖子')
+  await button(row,'编辑登记').click()
+  const edit=page.getByRole('dialog',{name:'登记帖子链接',exact:true})
+  await edit.getByLabel('帖子链接').fill(replacementUrl)
+  const save=button(edit,'保存发布登记')
+  const answerConfirmation=(accept)=>page.waitForEvent('dialog').then(async dialog=>{
+    assert.equal(dialog.type(),'confirm')
+    assert.match(dialog.message(),/归档原读数/)
+    await (accept?dialog.accept():dialog.dismiss())
+  })
+  await Promise.all([answerConfirmation(false),save.click()])
+  await save.waitFor()
+  assert.equal((await call('GET','/posts')).rows.find(post=>post.id===recorded.id).readingCount,1)
+  await Promise.all([answerConfirmation(true),save.click()])
+  await edit.getByText('已保存发布登记',{exact:true}).waitFor()
+  const changed=(await call('GET','/posts')).rows.find(post=>post.id===recorded.id)
+  assert.equal(changed.url,replacementUrl)
+  assert.equal(changed.readingCount,0)
+  assert.deepEqual(changed.latest,[])
+}, {pollHotspots:false})
+console.log('Edge 帖子：连续登记、首次回传、手动录数、打开原帖、稀疏趋势、日历头像与换帖确认通过')

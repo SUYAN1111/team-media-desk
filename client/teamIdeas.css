@@ -1,0 +1,72 @@
+.ti-home { container-type: inline-size; }
+.ti-home .ti-dock { width: max-content; }
+.ti-owner { display: inline-flex; flex: none; align-items: center; gap: 3px; padding-inline-start: 6px; }
+.ti-owner select {
+  max-width: 9rem;
+  height: 32px;
+  border: 0;
+  border-radius: var(--r-sm);
+  padding-inline: 3px;
+  background: transparent;
+  color: var(--ink);
+  font: inherit;
+  font-size: 13px;
+  cursor: pointer;
+}
+.ti-dock .md-chips { min-width: 0; }
+.ti-dock .md-seg { flex: none; }
+.ti-wecom-entry { flex: none; white-space: nowrap; }
+.ti-wecom-sheet .ti-wecom-fields { display: grid; gap: 12px; border: 0; padding: 4px 0; }
+.ti-wecom-fields label > :is(input:not([type=checkbox]), select) { width: 100%; }
+.ti-wecom-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(145px, 100%), 1fr)); gap: 10px; }
+.ti-wecom-sheet .ti-wecom-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
+.ti-wecom-sheet { overflow-wrap: anywhere; }
+.ti-wecom-pair { margin: 8px 0; border-left: 2px solid var(--line-strong); padding-left: 12px; }
+.ti-wecom-bind { display: grid; justify-items: start; gap: 7px; margin: 8px 0; }
+.ti-wecom-recent ul { margin: 0; padding: 0; list-style: none; max-height: 200px; overflow: auto; }
+.ti-wecom-recent li { padding: 7px 2px; border-bottom: .5px solid var(--line); }
+.ti-wecom-recent li > div { display: flex; align-items: baseline; justify-content: space-between; gap: 12px; }
+.ti-wecom-recent li span { flex: none; color: var(--ink2); font-size: 12px; }
+.ti-related {
+  position: absolute;
+  top: 72px;
+  right: 18px;
+  z-index: 12;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 9px;
+  border-radius: var(--r-md);
+  background: var(--glass);
+  color: var(--ink3);
+  backdrop-filter: blur(18px);
+  box-shadow: var(--dsw-elevation-soft);
+}
+.ti-related input {
+  width: 8em;
+  height: 22px;
+  border: 0;
+  background: transparent;
+  font: inherit;
+  font-size: 12px;
+}
+.ti-home .md-ministamps { margin-top: 14px; }
+.ti-home .ti-rules { padding-top: 76px; }
+.ti-rules > .md-muted { margin-top: 40px; text-align: center; }
+.ti-rules > .tm-filters, .ti-rules > .tm-tools { max-width: 1500px; margin-inline: auto; }
+.ti-meta { padding: 0 14px 13px; display: grid; gap: 3px; color: var(--ink3); font-size: 11.5px; line-height: 16px; }
+.ti-meta small { overflow-wrap: anywhere; }
+.ti-rules .tm-tile.md-card strong { font: inherit; color: inherit; }
+.ti-home .ti-problem { position: absolute; z-index: 14; bottom: 78px; left: 18px; background: var(--card); padding: 6px 10px; border-radius: var(--r-sm); color: var(--ink); }
+.ti-home > div > p:only-child { padding: 76px 20px 20px; }
+@container (max-width: 910px) {
+  .ti-home .md-toolrow-right { bottom: 82px; }
+}
+@container (max-width: 540px) {
+  .ti-home .ti-dock { max-width: calc(100% - 16px); gap: 3px; bottom: 10px; }
+  .ti-dock .ti-wecom-entry { position: absolute; bottom: calc(100% + 8px); left: 0; background: var(--card); box-shadow: var(--dsw-elevation-soft); }
+  .ti-dock .md-chips button { padding-inline: 8px; }
+  .ti-related { top: 66px; right: 10px; }
+  .ti-owner select { max-width: 7em; }
+  .ti-home .md-toolrow-right { right: 10px; bottom: 70px; }
+}
